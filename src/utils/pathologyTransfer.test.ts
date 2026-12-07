@@ -5,6 +5,7 @@ import {
   collectPathologyTransferCandidates,
   createPathologyRowsFromCandidates,
   normalizePathologySourceReference,
+  resolvePathologySourceReference,
 } from './pathologyTransfer';
 
 const base = {
@@ -115,4 +116,10 @@ test('normaliza referencias antiguas y elimina el texto de observación posterio
   );
   assert.equal(normalizePathologySourceReference('Sección 4'), 'S4');
   assert.equal(normalizePathologySourceReference('Referencia externa'), 'Referencia externa');
+});
+
+test('renumera referencias guardadas antes del intercambio de las secciones 5 y 6', () => {
+  assert.equal(resolvePathologySourceReference({ origenKey: 'gasv:elec:1', referenciaOrigen: 'S5' }), 'S6');
+  assert.equal(resolvePathologySourceReference({ origenKey: 'gasv:hidro:1', referenciaOrigen: 'S6' }), 'S5');
+  assert.equal(resolvePathologySourceReference({ origenKey: 'gasv:hidro:1', referenciaOrigen: 'S5' }), 'S5');
 });

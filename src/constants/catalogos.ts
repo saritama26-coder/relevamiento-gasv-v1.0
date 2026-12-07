@@ -21,14 +21,14 @@ export const ELECTRICAS_ELEM_BASE = [
   "Conmutador", "Tablero eléctrico", "Caja de paso", "Ventilador", "Otro"
 ];
 
-/** Aparatos físicos que se inventarían en la Sección 4 y no deben duplicarse en la Sección 6. */
+/** Aparatos físicos que se inventarían en la Sección 4 y no deben duplicarse en la Sección 5. */
 export const APARATOS_EQUIPAMIENTO_HIDRO_LEGACY = [
   "Inodoro", "Lavamanos", "Urinario", "Fregadero", "Ducha", "Hidromasaje",
   "Accesorios sanitarios"
 ];
 
 export const HIDROSANITARIAS_ELEM_BASE = [
-  "Llave de paso", "Grifería", "Llave de lavamanos",
+  "Llave de paso", "Llave angular", "Grifería", "Llave de lavamanos",
   "Manguera abasto lavamanos", "Manguera abasto inodoro",
   "Juego de herraje", "Juego de herraje para inodoro",
   "Punto de agua", "Punto de desagüe", "Sifón", "Sifón de lavamanos",
@@ -49,6 +49,7 @@ export const INTERVENCIONES = [
   "Reposición parcial",
   "Reposición total",
   "Retiro y reposición",
+  "Suministro e instalación",
   "Intervención integral",
   "Solicitar criterio técnico especializado"
 ];
@@ -58,7 +59,7 @@ export const PATOLOGIAS_ELEM_BASE = [
   "Pintura en paredes", "Divisiones", "Cielo raso", "Cubierta", "Puerta",
   "Puertas", "Puerta de aluminio y vidrio", "Puerta de cabinas", "Puerta de ingreso",
   "Ventanas", "Escaleras", "Barandas", "Estructura", "Inodoro", "Lavamanos",
-  "Urinario", "Ducha", "Llave de lavamanos", "Juego de herraje para inodoro",
+  "Urinario", "Ducha", "Llave angular", "Llave de lavamanos", "Juego de herraje para inodoro",
   "Instalaciones hidrosanitarias", "Instalaciones eléctricas", "Tomacorriente",
   "Interruptor simple", "Interruptor doble", "Interruptor temporizador",
   "Lámpara / luminaria", "Mobiliario / equipamiento", "Otro"

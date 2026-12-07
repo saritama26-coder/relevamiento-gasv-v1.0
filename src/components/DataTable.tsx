@@ -243,7 +243,7 @@ export function DataTable({ columns, data, onChange, fixedLayout = false, action
       item.trim().normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase() === normalizedValue
     );
     if (isExcluded) {
-      alert('Este aparato se registra en la Sección 4. En la Sección 6 registre únicamente sus conexiones e instalaciones.');
+      alert('Este aparato se registra en la Sección 4. En la Sección 5 registre únicamente sus conexiones e instalaciones.');
       return;
     }
     const copy = [...data];

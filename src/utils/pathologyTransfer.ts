@@ -21,8 +21,8 @@ const SOURCE_SECTIONS: Array<{
 }> = [
   { key: 'cons', label: 'Sección 3 · Elementos constructivos' },
   { key: 'equip', label: 'Sección 4 · Equipamiento' },
-  { key: 'elec', label: 'Sección 5 · Instalaciones eléctricas' },
-  { key: 'hidro', label: 'Sección 6 · Instalaciones, conexiones y accesorios hidrosanitarios' },
+  { key: 'hidro', label: 'Sección 5 · Instalaciones, conexiones y accesorios hidrosanitarios' },
+  { key: 'elec', label: 'Sección 6 · Instalaciones eléctricas' },
 ];
 
 function normalize(value: unknown): string {
@@ -70,6 +70,18 @@ function sourceReference(sectionLabel: string, detail: string): string {
   const match = sectionLabel.match(/^Secci[oó]n\s+(\d+)/i);
   const section = match ? `S${match[1]}` : sectionLabel.split(' · ')[0].trim() || sectionLabel.trim();
   return detail ? `${section} · Detalle: ${detail}` : section;
+}
+
+/**
+ * Las secciones 5 (hidrosanitarias) y 6 (eléctricas) intercambiaron su orden.
+ * El número se toma de la clave de origen para corregir referencias guardadas.
+ */
+export function resolvePathologySourceReference(row: { origenKey?: unknown; referenciaOrigen?: unknown }): string {
+  const reference = normalizePathologySourceReference(row.referenciaOrigen);
+  const key = String(row.origenKey ?? '');
+  if (key.startsWith('gasv:hidro:')) return reference.replace(/^S6\b/, 'S5');
+  if (key.startsWith('gasv:elec:')) return reference.replace(/^S5\b/, 'S6');
+  return reference;
 }
 
 /** Normaliza referencias históricas para mostrarlas con el formato compacto actual. */

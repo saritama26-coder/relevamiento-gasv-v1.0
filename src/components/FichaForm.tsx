@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { Ficha, ProjectData, PrintSectionsConfig, DEFAULT_PRINT_SECTIONS } from '../types';
 import { ROOM_TEMPLATES, applyRoomTemplate } from '../constants/roomTemplates';
-import { collectPathologyTransferCandidates, createPathologyRowsFromCandidates, normalizePathologySourceReference, type PathologyTransferCandidate } from '../utils/pathologyTransfer';
+import { collectPathologyTransferCandidates, createPathologyRowsFromCandidates, resolvePathologySourceReference, type PathologyTransferCandidate } from '../utils/pathologyTransfer';
 import { DataTable } from './DataTable';
 import { useCatalogos } from '../context/CatalogContext';
 import {
@@ -106,7 +106,7 @@ export function FichaForm({
       return {
         ...row,
         origenKey: originKey.replace('gasv:hidro:', 'gasv:equip:'),
-        referenciaOrigen: String(row.referenciaOrigen || '').replace(/^S6\b/, 'S4'),
+        referenciaOrigen: String(row.referenciaOrigen || '').replace(/^S[56]\b/, 'S4'),
       };
     });
 
@@ -186,10 +186,10 @@ export function FichaForm({
     describeRows('Aparatos sanitarios, accesorios y equipamiento', ficha.equip, [
       'descripcion', 'cantidad', 'unidad', 'estado', 'observacion',
     ], 3);
-    describeRows('Instalaciones eléctricas', ficha.elec, [
+    describeRows('Instalaciones, conexiones y accesorios hidrosanitarios', ficha.hidro, [
       'cantidad', 'unidad', 'estado', 'observacion',
     ], 3);
-    describeRows('Instalaciones, conexiones y accesorios hidrosanitarios', ficha.hidro, [
+    describeRows('Instalaciones eléctricas', ficha.elec, [
       'cantidad', 'unidad', 'estado', 'observacion',
     ], 3);
 
@@ -266,8 +266,8 @@ export function FichaForm({
     const detail = [
       `• Elementos constructivos: ${result.addedBySection.cons}`,
       `• Equipamiento: ${result.addedBySection.equip}`,
-      `• Instalaciones eléctricas: ${result.addedBySection.elec}`,
       `• Instalaciones hidrosanitarias: ${result.addedBySection.hidro}`,
+      `• Instalaciones eléctricas: ${result.addedBySection.elec}`,
     ].join('\n');
 
     const confirmed = window.confirm(
@@ -940,32 +940,10 @@ export function FichaForm({
         />
       </div>
 
-      {/* 5. Instalaciones eléctricas */}
-      <div id="inventario-s5" className={`print-card bg-white p-6 rounded-lg shadow-sm border border-gray-200 ${!printSections.electricas ? 'print:hidden' : ''}`}>
+      {/* 5. Instalaciones, conexiones y accesorios hidrosanitarios */}
+      <div id="inventario-s5" className={`print-card bg-white p-6 rounded-lg shadow-sm border border-gray-200 ${!printSections.hidrosanitarias ? 'print:hidden' : ''}`}>
         <h2 className="text-xl font-semibold text-blue-900 mb-4 border-b pb-2 print:text-lg">
-          5. Instalaciones eléctricas
-        </h2>
-        <DataTable
-          data={ficha.elec}
-          onChange={(newData) => handleGenericElemTableChange('elec', newData)}
-          fixedLayout
-          actionWidth="6%"
-          actionMinWidth={48}
-          actionMenu
-          columns={[
-            { key: 'elemento', label: 'Elemento', type: 'text', dataListId: 'list-elec-elem', width: '30%' },
-            { key: 'cantidad', label: 'Cantidad', type: 'number', width: '10%' },
-            { key: 'unidad', label: 'Unidad', type: 'text', dataListId: 'list-unidades', width: '8%' },
-            { key: 'estado', label: 'Estado', type: 'select', options: ESTADOS, width: '18%' },
-            { key: 'observacion', label: 'Observación', type: 'text', width: '28%' },
-          ]}
-        />
-      </div>
-
-      {/* 6. Instalaciones, conexiones y accesorios hidrosanitarios */}
-      <div id="inventario-s6" className={`print-card bg-white p-6 rounded-lg shadow-sm border border-gray-200 ${!printSections.hidrosanitarias ? 'print:hidden' : ''}`}>
-        <h2 className="text-xl font-semibold text-blue-900 mb-4 border-b pb-2 print:text-lg">
-          6. Instalaciones, conexiones y accesorios hidrosanitarios
+          5. Instalaciones, conexiones y accesorios hidrosanitarios
         </h2>
         <DataTable
           data={ficha.hidro}
@@ -980,6 +958,28 @@ export function FichaForm({
             { key: 'unidad', label: 'Unidad', type: 'text', dataListId: 'list-unidades', width: '8%' },
             { key: 'estado', label: 'Estado', type: 'select', options: ESTADOS, width: '18%' },
             { key: 'observacion', label: 'Observación', type: 'text', width: '31%' },
+          ]}
+        />
+      </div>
+
+      {/* 6. Instalaciones eléctricas */}
+      <div id="inventario-s6" className={`print-card bg-white p-6 rounded-lg shadow-sm border border-gray-200 ${!printSections.electricas ? 'print:hidden' : ''}`}>
+        <h2 className="text-xl font-semibold text-blue-900 mb-4 border-b pb-2 print:text-lg">
+          6. Instalaciones eléctricas
+        </h2>
+        <DataTable
+          data={ficha.elec}
+          onChange={(newData) => handleGenericElemTableChange('elec', newData)}
+          fixedLayout
+          actionWidth="6%"
+          actionMinWidth={48}
+          actionMenu
+          columns={[
+            { key: 'elemento', label: 'Elemento', type: 'text', dataListId: 'list-elec-elem', width: '30%' },
+            { key: 'cantidad', label: 'Cantidad', type: 'number', width: '10%' },
+            { key: 'unidad', label: 'Unidad', type: 'text', dataListId: 'list-unidades', width: '8%' },
+            { key: 'estado', label: 'Estado', type: 'select', options: ESTADOS, width: '18%' },
+            { key: 'observacion', label: 'Observación', type: 'text', width: '28%' },
           ]}
         />
       </div>
@@ -1101,7 +1101,7 @@ export function FichaForm({
         )}
         <DataTable
           data={ficha.pat.map((row) => {
-            const reference = normalizePathologySourceReference(row.referenciaOrigen);
+            const reference = resolvePathologySourceReference(row);
             const compactReference = /^S[3-6]$/i.test(reference) && row.elemento
               ? `${reference} · ${row.elemento}`
               : reference;
