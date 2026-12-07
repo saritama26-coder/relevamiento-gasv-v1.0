@@ -656,7 +656,7 @@ export default function App() {
 
     if (activeFicha.fotos.length === 0) {
       const proceed = confirm(
-        '⚠️ Alerta de Registro Fotográfico:\n\nEste ambiente tiene 0 fotografías registradas (se sugiere un objetivo de al menos 4 fotos representativas).\n\n¿Deseas finalizar y guardar este ambiente sin fotografías, o prefieres cargarlas ahora?'
+        '⚠️ Alerta de Registro Fotográfico:\n\nEste ambiente tiene 0 fotografías registradas (se sugiere un objetivo de al menos 2 fotos representativas).\n\n¿Deseas finalizar y guardar este ambiente sin fotografías, o prefieres cargarlas ahora?'
       );
       if (!proceed) {
         document.getElementById('seccion-registro-fotografico')?.scrollIntoView({ behavior: 'smooth' });
@@ -687,7 +687,7 @@ export default function App() {
     }
     if (activeFicha.codigo && activeFicha.ambiente && activeFicha.fotos.length === 0) {
       const okFotos = confirm(
-        '⚠️ Alerta de Registro Fotográfico:\n\nEl ambiente actual no cuenta con fotografías registradas (objetivo sugerido: al menos 4 fotos).\n\n¿Deseas darlo por finalizado y crear un nuevo ambiente sin fotografías?'
+        '⚠️ Alerta de Registro Fotográfico:\n\nEl ambiente actual no cuenta con fotografías registradas (objetivo sugerido: al menos 2 fotos).\n\n¿Deseas darlo por finalizado y crear un nuevo ambiente sin fotografías?'
       );
       if (!okFotos) {
         document.getElementById('seccion-registro-fotografico')?.scrollIntoView({ behavior: 'smooth' });
