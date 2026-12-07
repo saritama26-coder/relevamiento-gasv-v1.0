@@ -1123,13 +1123,12 @@ export function FichaForm({
           actionWidth="7%"
           actionMinWidth={84}
           columns={[
-            { key: 'elemento', label: 'Elemento afectado', type: 'text', dataListId: 'list-pat-elem', width: '20%' },
-            { key: 'patologia', label: 'Patología / deficiencia', type: 'text', dataListId: 'list-pat-tipos', width: '16%' },
-            { key: 'cantidad', label: 'Cantidad afectada', type: 'number', width: '8%' },
-            { key: 'unidad', label: 'Unidad', type: 'text', dataListId: 'list-unidades', width: '6%' },
-            { key: 'severidad', label: 'Severidad', type: 'select', options: SEVERIDADES, width: '10%' },
+            { key: 'elemento', label: 'Elemento afectado', type: 'text', dataListId: 'list-pat-elem', width: '22%' },
+            { key: 'patologia', label: 'Patología / deficiencia', type: 'text', dataListId: 'list-pat-tipos', width: '19%' },
+            { key: 'cantidad', label: 'Cantidad afectada', type: 'number', width: '9%' },
+            { key: 'unidad', label: 'Unidad', type: 'text', dataListId: 'list-unidades', width: '8%' },
+            { key: 'severidad', label: 'Severidad', type: 'select', options: SEVERIDADES, width: '13%' },
             { key: 'intervencion', label: 'Intervención recomendada', type: 'select', options: INTERVENCIONES, width: '22%' },
-            { key: 'referenciaOrigen', label: 'Origen', type: 'text', width: '11%', displayOnly: true, displayKind: 'sourceReference' },
           ]}
         />
       </div>
