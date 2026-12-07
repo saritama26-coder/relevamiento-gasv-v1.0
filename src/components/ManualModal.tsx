@@ -145,7 +145,7 @@ export function ManualModal({ onClose }: ManualModalProps) {
             {activeSection === 'sec3-6' && (
               <section className="space-y-4">
                 <h3 className="text-2xl font-bold text-slate-800">5. Secciones 3 a 6: Elementos e Instalaciones</h3>
-                <p>Agrupa Constructivos, Equipamiento, Eléctricas e Hidrosanitarias. Estas secciones responden a la pregunta <strong>&quot;¿Qué existe en el ambiente?&quot;</strong>.</p>
+                <p>Agrupa Constructivos, Equipamiento, Hidrosanitarias y Eléctricas. Estas secciones responden a la pregunta <strong>&quot;¿Qué existe en el ambiente?&quot;</strong>.</p>
                 <ul className="list-disc ml-5 space-y-2">
                   <li><strong>Campos Autocompletables:</strong> Al hacer clic en campos como <em>Elemento</em> o <em>Unidad</em>, se desplegará una lista de sugerencias. Sin embargo, <strong>usted puede escribir cualquier texto libremente</strong> si no encuentra la opción que necesita.</li>
                   <li><strong>Botones de Acción:</strong> Cada fila tiene botones a la derecha para <em>Subir</em>, <em>Bajar</em> o <em>Eliminar</em> la fila de la tabla.</li>

@@ -90,19 +90,19 @@ export function ExportPdfModal({
       countLabel: 'ítems',
     },
     {
-      key: 'electricas',
-      number: '5',
-      name: 'Instalaciones eléctricas',
-      description: 'Puntos de luz, tomacorrientes, interruptores y tableros',
-      count: ficha.elec?.length || 0,
-      countLabel: 'ítems',
-    },
-    {
       key: 'hidrosanitarias',
-      number: '6',
+      number: '5',
       name: 'Instalaciones hidrosanitarias',
       description: 'Puntos de agua potable, desagües y ventilación',
       count: ficha.hidro?.length || 0,
+      countLabel: 'ítems',
+    },
+    {
+      key: 'electricas',
+      number: '6',
+      name: 'Instalaciones eléctricas',
+      description: 'Puntos de luz, tomacorrientes, interruptores y tableros',
+      count: ficha.elec?.length || 0,
       countLabel: 'ítems',
     },
     {

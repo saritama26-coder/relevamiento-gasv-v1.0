@@ -3,7 +3,7 @@ import { Printer, X, FileText, Layers, CheckCircle2, ExternalLink, ChevronDown }
 import { Ficha, ProjectData } from '../types';
 import { calculateArea, sanitizeFilename, formatTimestamp, getProjectVerificationChecklist, type ProjectVerificationStatus, type ProjectVerificationSeverity } from '../utils/helpers';
 import { GSARITAMA_HEADER_LOGO } from '../constants/logoData';
-import { normalizePathologySourceReference } from '../utils/pathologyTransfer';
+import { resolvePathologySourceReference } from '../utils/pathologyTransfer';
 
 interface ConsolidatedReportProps {
   fichas: Ficha[];
@@ -647,7 +647,7 @@ export function ConsolidatedReport({
                             {row.cantidad} {row.unidad}
                           </td>
                           <td className="p-1 border border-slate-300">{row.severidad}</td>
-                          <td className="p-1 border border-slate-300 break-words">{normalizePathologySourceReference(row.referenciaOrigen) || '—'}</td>
+                          <td className="p-1 border border-slate-300 break-words">{resolvePathologySourceReference(row) || '—'}</td>
                         </tr>
                       ))}
                     </tbody>

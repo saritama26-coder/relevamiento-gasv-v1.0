@@ -427,8 +427,8 @@ export function lookupReference(ficha: Ficha, elemento: string): { cantidad: str
   const sections: [keyof Ficha, string, number][] = [
     ['cons', 'constructivo', 3],
     ['equip', 'equipamiento', 4],
-    ['elec', 'eléctrico', 5],
-    ['hidro', 'hidrosanitario', 6],
+    ['hidro', 'hidrosanitario', 5],
+    ['elec', 'eléctrico', 6],
   ];
 
   for (const [key, label, secNum] of sections) {

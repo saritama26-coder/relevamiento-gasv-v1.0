@@ -1,3 +1,4 @@
+import { resolvePathologySourceReference } from './pathologyTransfer';
 import ExcelJS from 'exceljs';
 import type { Ficha, ProjectData } from '../types';
 import { calculateArea, calculatePerimeter } from './helpers';
@@ -219,8 +220,8 @@ export function createProjectExcelWorkbook(
   const sections = [
     { key: 'cons', number: '3', label: 'Constructivos y acabados' },
     { key: 'equip', number: '4', label: 'Equipamiento' },
-    { key: 'elec', number: '5', label: 'Instalaciones eléctricas' },
-    { key: 'hidro', number: '6', label: 'Instalaciones hidrosanitarias' },
+    { key: 'hidro', number: '5', label: 'Instalaciones hidrosanitarias' },
+    { key: 'elec', number: '6', label: 'Instalaciones eléctricas' },
   ] as const;
 
   const environmentRows = records.map((ficha) => [
@@ -251,7 +252,7 @@ export function createProjectExcelWorkbook(
     (ficha.pat || []).forEach((item) => pathologyRows.push([
       ficha.codigo || '', ficha.ambiente || '', item.elemento || '', item.patologia || '',
       numericValue(item.cantidad), item.unidad || '', item.severidad || '',
-      item.intervencion || '', item.referenciaOrigen || '',
+      item.intervencion || '', resolvePathologySourceReference(item),
     ]));
     (ficha.cuan || []).forEach((item) => quantityRows.push([
       ficha.codigo || '', ficha.ambiente || '', ficha.bloque || projectData.bloque || '',
