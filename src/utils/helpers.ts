@@ -1066,3 +1066,17 @@ export function getProjectVerificationChecklist(fichas: Ficha[]): ProjectVerific
     items,
   };
 }
+
+const isMissingElement = (value: unknown) => String(value || '').trim().toLowerCase() === 'no existe';
+
+/**
+ * Secciones 4 a 6: un elemento que no existe no tiene estado de conservación.
+ * Sin fila anterior solo completa un estado vacío; una elección manual se respeta.
+ */
+export function applyMissingElementState<T extends { estado?: string; observacion?: string }>(row: T, previous?: T): T {
+  const missing = isMissingElement(row.observacion);
+  const justChanged = Boolean(previous) && isMissingElement(previous?.observacion) !== missing;
+  if (missing && (justChanged || !row.estado) && row.estado !== 'No aplica') return { ...row, estado: 'No aplica' };
+  if (!missing && justChanged && row.estado === 'No aplica') return { ...row, estado: '' };
+  return row;
+}
