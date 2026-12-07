@@ -27,6 +27,10 @@ import {
   getElementoDefaults,
   suggestIntervencion,
   APARATOS_EQUIPAMIENTO_HIDRO_LEGACY,
+  TIPOS_APARATO,
+  OBSERVACIONES_EQUIP,
+  OBSERVACIONES_HIDRO,
+  OBSERVACIONES_ELEC,
 } from '../constants/catalogos';
 import {
   compressImage,
@@ -926,11 +930,11 @@ export function FichaForm({
           actionMenu
           columns={[
             { key: 'elemento', label: 'Elemento', type: 'text', dataListId: 'list-equip-elem', width: '23%' },
-            { key: 'descripcion', label: 'Descripción', type: 'text', width: '20%' },
+            { key: 'descripcion', label: 'Descripción', type: 'text', width: '20%', rowOptions: (row) => TIPOS_APARATO[String(row.elemento || '').trim().toLowerCase()] || [] },
             { key: 'cantidad', label: 'Cantidad', type: 'number', width: '9%' },
             { key: 'unidad', label: 'Unidad', type: 'text', dataListId: 'list-unidades', width: '7%' },
             { key: 'estado', label: 'Estado', type: 'select', options: ESTADOS, width: '13%' },
-            { key: 'observacion', label: 'Observación', type: 'text', width: '22%' },
+            { key: 'observacion', label: 'Observación', type: 'text', width: '22%', rowOptions: () => OBSERVACIONES_EQUIP },
           ]}
         />
       </div>
@@ -952,7 +956,7 @@ export function FichaForm({
             { key: 'cantidad', label: 'Cantidad', type: 'number', width: '10%' },
             { key: 'unidad', label: 'Unidad', type: 'text', dataListId: 'list-unidades', width: '8%' },
             { key: 'estado', label: 'Estado', type: 'select', options: ESTADOS, width: '18%' },
-            { key: 'observacion', label: 'Observación', type: 'text', width: '31%' },
+            { key: 'observacion', label: 'Observación', type: 'text', width: '31%', rowOptions: () => OBSERVACIONES_HIDRO },
           ]}
         />
       </div>
@@ -974,7 +978,7 @@ export function FichaForm({
             { key: 'cantidad', label: 'Cantidad', type: 'number', width: '10%' },
             { key: 'unidad', label: 'Unidad', type: 'text', dataListId: 'list-unidades', width: '8%' },
             { key: 'estado', label: 'Estado', type: 'select', options: ESTADOS, width: '18%' },
-            { key: 'observacion', label: 'Observación', type: 'text', width: '28%' },
+            { key: 'observacion', label: 'Observación', type: 'text', width: '28%', rowOptions: () => OBSERVACIONES_ELEC },
           ]}
         />
       </div>
