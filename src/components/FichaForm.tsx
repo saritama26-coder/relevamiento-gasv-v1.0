@@ -1297,9 +1297,8 @@ export function FichaForm({
           actionWidth="7%"
           actionMinWidth={84}
           columns={[
-            { key: 'codigo', label: 'Código', type: 'text', width: '8%' },
-            { key: 'elemento', label: 'Elemento', type: 'text', dataListId: 'list-pat-elem', width: '13%' },
-            { key: 'actividad', label: 'Trabajo a ejecutar', type: 'text', width: '26%' },
+            { key: 'elemento', label: 'Elemento', type: 'text', dataListId: 'list-pat-elem', width: '15%' },
+            { key: 'actividad', label: 'Trabajo a ejecutar', type: 'text', width: '32%' },
             { key: 'cantidad', label: 'Cantidad', type: 'number', width: '9%' },
             { key: 'unidad', label: 'Unidad', type: 'text', dataListId: 'list-unidades', width: '8%' },
             { key: 'estado', label: 'Estado', type: 'select', options: ESTADOS, width: '13%' },
