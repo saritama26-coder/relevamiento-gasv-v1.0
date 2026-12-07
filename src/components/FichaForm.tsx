@@ -600,26 +600,18 @@ export function FichaForm({
   const finishesTotals = useMemo(() => calculateFinishesTotals(ficha), [ficha]);
   const worstSeverityInfo = useMemo(() => getWorstSeverityState(ficha.pat), [ficha.pat]);
 
-  // Sincroniza el estado general con la mayor severidad registrada.
-  // Si no existen patologías con severidad válida, conserva la clasificación manual.
-  useEffect(() => {
-    const normalizeSeverity = (value: unknown) =>
-      String(value || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-    const hasValidSeverity = (ficha.pat || []).some((row) =>
-      ['critica', 'severa', 'moderada', 'leve'].includes(normalizeSeverity(row.severidad))
-    );
-    if (!hasValidSeverity || !worstSeverityInfo.estado) return;
+  const severityState = worstSeverityInfo.severidadMax === 'Ninguna' ? '' : worstSeverityInfo.estado;
+  const severityRef = useRef<{ id: string; estado: string } | null>(null);
 
-    if (
-      ficha.estadoDimensional !== worstSeverityInfo.estado ||
-      ficha.diagestado !== worstSeverityInfo.estado
-    ) {
-      onChange({
-        estadoDimensional: worstSeverityInfo.estado,
-        diagestado: worstSeverityInfo.estado,
-      });
-    }
-  }, [ficha.pat, ficha.estadoDimensional, ficha.diagestado, worstSeverityInfo.estado, onChange]);
+  // Aplica el estado automático solo cuando cambia la mayor severidad del mismo ambiente;
+  // una elección manual se conserva y se advierte bajo el selector.
+  useEffect(() => {
+    const id = String(ficha.id || '');
+    const previous = severityRef.current;
+    severityRef.current = { id, estado: severityState };
+    if (!previous || previous.id !== id || previous.estado === severityState || !severityState) return;
+    onChange({ estadoDimensional: severityState, diagestado: severityState });
+  }, [ficha.id, severityState, onChange]);
 
   const validationWarnings = useMemo(() => getFichaValidationWarnings(ficha), [ficha]);
 
@@ -863,15 +855,18 @@ export function FichaForm({
                 </option>
               ))}
             </select>
-            {(ficha.pat || []).some((row) =>
-              ['critica', 'severa', 'moderada', 'leve'].includes(
-                String(row.severidad || '').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-              )
-            ) && (
-              <div className="mt-1.5 text-[11px] text-slate-700 bg-slate-50 p-2 rounded border border-slate-200">
-                <strong>Estado determinado automáticamente:</strong> {worstSeverityInfo.estado} ·
-                Mayor severidad registrada: <strong>{worstSeverityInfo.severidadMax}</strong>.
-                <span className="block mt-0.5 text-slate-500">La clasificación se actualiza al registrar o modificar patologías.</span>
+            {severityState && (ficha.estadoDimensional || ficha.diagestado || 'Bueno') !== severityState && (
+              <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px] text-amber-800 bg-amber-50 p-1.5 rounded border border-amber-200 print:hidden">
+                <span>
+                  ⚠ No coincide con la severidad <strong>{worstSeverityInfo.severidadMax}</strong> (corresponde: {severityState}).
+                </span>
+                <button
+                  type="button"
+                  onClick={() => onChange({ estadoDimensional: severityState, diagestado: severityState })}
+                  className="shrink-0 px-2 py-0.5 bg-amber-200 hover:bg-amber-300 text-amber-900 rounded font-bold cursor-pointer text-[10px]"
+                >
+                  Usar {severityState}
+                </button>
               </div>
             )}
           </div>
