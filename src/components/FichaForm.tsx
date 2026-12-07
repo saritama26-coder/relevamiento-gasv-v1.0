@@ -40,7 +40,7 @@ import {
   getFichaValidationWarnings,
 } from '../utils/helpers';
 
-export const SUGGESTED_PHOTOS_TARGET = 4;
+export const SUGGESTED_PHOTOS_TARGET = 2;
 
 interface FichaFormProps {
   ficha: Ficha;
@@ -630,7 +630,7 @@ export function FichaForm({
     }
     if (hasZeroPhotos) {
       const proceed = confirm(
-        '⚠️ Alerta de Registro Fotográfico:\n\nEste ambiente tiene 0 fotografías registradas (se sugiere un objetivo de al menos 4 fotos representativas).\n\n¿Deseas finalizar y guardar este ambiente sin fotografías, o prefieres cargarlas ahora?'
+        '⚠️ Alerta de Registro Fotográfico:\n\nEste ambiente tiene 0 fotografías registradas (se sugiere un objetivo de al menos 2 fotos representativas).\n\n¿Deseas finalizar y guardar este ambiente sin fotografías, o prefieres cargarlas ahora?'
       );
       if (!proceed) {
         document.getElementById('seccion-registro-fotografico')?.scrollIntoView({ behavior: 'smooth' });
@@ -1401,7 +1401,7 @@ export function FichaForm({
           {!hasZeroPhotos && fotoCount < SUGGESTED_PHOTOS_TARGET && (
             <p className="text-[11px] text-amber-800 flex items-center gap-1.5 mt-1 font-medium">
               <AlertTriangle size={13} className="text-amber-600 shrink-0" />
-              <span>Faltan {SUGGESTED_PHOTOS_TARGET - fotoCount} fotografías para alcanzar el objetivo sugerido de {SUGGESTED_PHOTOS_TARGET} tomas representativas.</span>
+              <span>Fotografías pendientes para el objetivo sugerido de {SUGGESTED_PHOTOS_TARGET} tomas representativas: {SUGGESTED_PHOTOS_TARGET - fotoCount}.</span>
             </p>
           )}
 
