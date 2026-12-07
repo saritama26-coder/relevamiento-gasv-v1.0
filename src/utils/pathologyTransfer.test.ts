@@ -123,3 +123,17 @@ test('renumera referencias guardadas antes del intercambio de las secciones 5 y 
   assert.equal(resolvePathologySourceReference({ origenKey: 'gasv:hidro:1', referenciaOrigen: 'S6' }), 'S5');
   assert.equal(resolvePathologySourceReference({ origenKey: 'gasv:hidro:1', referenciaOrigen: 'S5' }), 'S5');
 });
+
+test('la prioridad respeta la tilde y las actividades se corrigen una sola vez', async () => {
+  const { priorityFromSeverity, normalizeQuantificationRows } = await import('./helpers');
+  assert.equal(priorityFromSeverity('Crítica'), 'Alta');
+  const ficha: any = {
+    pat: [{ id: 'p1', elemento: 'Espejo', patologia: 'No existe', severidad: 'Crítica', intervencion: 'Suministro e instalación' }],
+    cuan: [{ id: 'c1', actividad: 'Suministro e instalación de espejo por no existe', estado: 'Crítico', prioridad: 'Baja' }],
+  };
+  const fixed = normalizeQuantificationRows(ficha);
+  assert.equal(fixed.cuan[0].estado, 'No aplica');
+  assert.equal(fixed.cuan[0].prioridad, 'Alta');
+  const manual = { ...fixed, cuan: [{ ...fixed.cuan[0], prioridad: 'Baja' }] };
+  assert.equal(normalizeQuantificationRows(manual), manual);
+});

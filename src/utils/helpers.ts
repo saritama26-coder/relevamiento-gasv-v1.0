@@ -43,7 +43,8 @@ export function createEmptyFicha(): Ficha {
  * El texto original se conserva en "obs" con etiquetas de procedencia; los
  * campos legacy quedan vacíos para que futuras lecturas no dupliquen el texto.
  */
-export function migrateLegacyObservations(ficha: Ficha): Ficha {
+export function migrateLegacyObservations(input: Ficha): Ficha {
+  const ficha = normalizeQuantificationRows(input);
   const dimensionalText = String(ficha.obsdim || '').trim();
   const diagnosticText = String(ficha.diag || '').trim();
   const generalText = String(ficha.obs || '').trim();
@@ -398,7 +399,7 @@ export function priorityFromSeverity(severidad: string): string {
     .trim()
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[\\u0300-\\u036f]/g, '');
+    .replace(/[̀-ͯ]/g, '');
 
   if (normalized === 'critica' || normalized === 'severa') return 'Alta';
   if (normalized === 'moderada') return 'Media';
@@ -1079,4 +1080,33 @@ export function applyMissingElementState<T extends { estado?: string; observacio
   if (missing && (justChanged || !row.estado) && row.estado !== 'No aplica') return { ...row, estado: 'No aplica' };
   if (!missing && justChanged && row.estado === 'No aplica') return { ...row, estado: '' };
   return row;
+}
+
+/**
+ * Corrige una sola vez las actividades generadas desde la sección 7:
+ * prioridad "Baja" en patologías críticas y estado de elementos que no existen.
+ */
+export function normalizeQuantificationRows(ficha: Ficha): Ficha {
+  const rows = Array.isArray(ficha.cuan) ? ficha.cuan : [];
+  const pathologies = Array.isArray(ficha.pat) ? ficha.pat : [];
+  const clean = (value: unknown) => String(value || '').trim().toLowerCase();
+  let changed = false;
+  const next = rows.map((row) => {
+    if (row.revisada) return row;
+    const source = pathologies.find((p) =>
+      row.origenPatologiaId
+        ? p.id === row.origenPatologiaId
+        : `${clean(row.actividad)} (`.startsWith(`${clean(`${p.intervencion || 'Reparación'} de ${p.elemento} por ${p.patologia}`)} (`)
+    );
+    if (!source) return row;
+    changed = true;
+    const generated = source.severidad === 'Crítica' ? 'Crítico' : source.severidad === 'Severa' ? 'Malo' : 'Regular';
+    return {
+      ...row,
+      estado: clean(source.patologia) === 'no existe' && row.estado === generated ? 'No aplica' : row.estado,
+      prioridad: source.severidad === 'Crítica' && row.prioridad === 'Baja' ? 'Alta' : row.prioridad,
+      revisada: true,
+    };
+  });
+  return changed ? { ...ficha, cuan: next } : ficha;
 }
