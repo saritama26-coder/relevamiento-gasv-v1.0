@@ -53,6 +53,8 @@ export interface PatologiaRow {
 }
 
 export interface CuantificacionRow {
+  /** Evita volver a corregir una actividad que el usuario puede haber ajustado. */
+  revisada?: boolean;
   id: string;
   codigo: string;
   elemento: string;

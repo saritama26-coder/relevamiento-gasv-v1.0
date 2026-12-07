@@ -387,7 +387,7 @@ export function FichaForm({
     const patologias = Array.isArray(ficha.pat) ? ficha.pat : [];
     const cuantificaciones = Array.isArray(ficha.cuan) ? ficha.cuan : [];
     const buildQuantification = (p: (typeof patologias)[number]) => {
-      const estado = p.severidad === 'Crítica' ? 'Crítico' : p.severidad === 'Severa' ? 'Malo' : 'Regular';
+      const estado = String(p.patologia || '').trim().toLowerCase() === 'no existe' ? 'No aplica' : p.severidad === 'Crítica' ? 'Crítico' : p.severidad === 'Severa' ? 'Malo' : 'Regular';
       const prioridad = priorityFromSeverity(p.severidad);
       const actividad = `${p.intervencion || 'Reparación'} de ${p.elemento.toLowerCase()} por ${p.patologia.toLowerCase()}`.trim();
       return { estado, prioridad, actividad };
@@ -470,6 +470,7 @@ export function FichaForm({
         estado: details.estado,
         prioridad: details.prioridad,
         origenPatologiaId: p.id,
+        revisada: true,
       };
     });
 
@@ -1318,7 +1319,7 @@ export function FichaForm({
             { key: 'actividad', label: 'Trabajo a ejecutar', type: 'text', width: '32%' },
             { key: 'cantidad', label: 'Cantidad', type: 'number', width: '9%' },
             { key: 'unidad', label: 'Unidad', type: 'text', dataListId: 'list-unidades', width: '8%' },
-            { key: 'estado', label: 'Estado', type: 'select', options: ESTADOS, width: '13%' },
+            { key: 'estado', label: 'Estado', type: 'select', options: [...ESTADOS, 'No aplica'], width: '13%' },
             { key: 'prioridad', label: 'Prioridad', type: 'select', options: PRIORIDADES, width: '16%' },
           ]}
         />
