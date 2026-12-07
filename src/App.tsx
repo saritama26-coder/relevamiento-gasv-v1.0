@@ -747,6 +747,18 @@ export default function App() {
     }
   };
 
+  // Abre la ficha desde el código de la tabla y desplaza la vista a sus datos generales.
+  const openFichaFromCode = (id: string) => {
+    setSelectedAmbienteId(id);
+    handleSelectAmbiente(id);
+    window.setTimeout(() => {
+      Array.from(document.querySelectorAll('h2'))
+        .find((heading) => heading.textContent?.trim().startsWith('1. Datos'))
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 200);
+  };
+
+
   const handleDeleteAmbiente = async (id: string) => {
     if (storageReadError) {
       alert('Eliminación bloqueada: no se pudo confirmar la lectura de los registros existentes.');
@@ -1553,7 +1565,17 @@ export default function App() {
                           checked={isSelected}
                           onChange={() => setSelectedAmbienteId(item.id)}
                         />
-                        <span className="font-bold text-slate-800 text-sm">{item.codigo || 'S/C'}</span>
+                        <button
+                          type="button"
+                          title="Abrir ficha"
+                          className="font-bold text-blue-700 underline text-sm"
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            openFichaFromCode(item.id);
+                          }}
+                        >
+                          {item.codigo || 'S/C'}
+                        </button>
                       </div>
                       <span className="font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded text-[11px]">
                         {calculateArea(item).toFixed(2)} m²
@@ -1611,7 +1633,16 @@ export default function App() {
                           onChange={() => setSelectedAmbienteId(item.id)}
                         />
                       </td>
-                      <td className="p-1.5 border border-gray-300 font-medium">{item.codigo || 'S/C'}</td>
+                      <td className="p-1.5 border border-gray-300 font-medium">
+                        <button
+                          type="button"
+                          title="Abrir ficha"
+                          className="text-blue-700 underline font-semibold cursor-pointer"
+                          onClick={() => openFichaFromCode(item.id)}
+                        >
+                          {item.codigo || 'S/C'}
+                        </button>
+                      </td>
                       <td className="p-1.5 border border-gray-300">{item.ambiente || 'Sin nombre'}</td>
                       <td className="p-1.5 border border-gray-300">{item.bloque || projectData.bloque}</td>
                       <td className="p-1.5 border border-gray-300">{item.nivel}</td>
