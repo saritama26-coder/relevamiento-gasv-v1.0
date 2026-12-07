@@ -59,7 +59,7 @@ export function ConsolidatedReport({
 
         let textVal = '';
         if (el instanceof HTMLSelectElement) {
-          textVal = el.selectedOptions[0]?.textContent ?? el.value ?? '';
+          textVal = el.value === '' ? '—' : el.selectedOptions[0]?.textContent ?? el.value;
         } else if (el instanceof HTMLTextAreaElement) {
           textVal = el.value || '';
         } else if (el instanceof HTMLInputElement) {

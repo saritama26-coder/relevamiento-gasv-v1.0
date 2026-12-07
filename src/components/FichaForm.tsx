@@ -41,6 +41,7 @@ import {
   lookupReference,
   calculateFinishesTotals,
   getWorstSeverityState,
+  applyMissingElementState,
   getFichaValidationWarnings,
 } from '../utils/helpers';
 
@@ -591,7 +592,8 @@ export function FichaForm({
           }
         }
       }
-      return newRow;
+      if (key === 'cons') return newRow;
+      return applyMissingElementState(newRow, prevList.find((item) => item.id === newRow.id));
     });
     onChange({ [key]: updated });
   };
@@ -616,6 +618,22 @@ export function FichaForm({
     if (!previous || previous.id !== id || previous.estado === severityState || !severityState) return;
     onChange({ estadoDimensional: severityState, diagestado: severityState });
   }, [ficha.id, severityState, onChange]);
+
+  // Completa "No aplica" en filas ya guardadas como "No existe" y sin estado.
+  useEffect(() => {
+    // Espera a que termine la migración de aparatos de la sección 5 a la 4.
+    const pendingMigration = (ficha.hidro || []).some((row) =>
+      APARATOS_EQUIPAMIENTO_HIDRO_LEGACY.some((item) => item.toLowerCase() === String(row.elemento || '').trim().toLowerCase())
+    );
+    if (pendingMigration) return;
+    const changes: Record<string, any[]> = {};
+    (['equip', 'hidro', 'elec'] as const).forEach((key) => {
+      const rows: any[] = ficha[key] || [];
+      const next = rows.map((row) => applyMissingElementState(row));
+      if (next.some((row, index) => row !== rows[index])) changes[key] = next;
+    });
+    if (Object.keys(changes).length) onChange(changes);
+  }, [ficha.equip, ficha.hidro, ficha.elec, onChange]);
 
   const validationWarnings = useMemo(() => getFichaValidationWarnings(ficha), [ficha]);
 
@@ -933,7 +951,7 @@ export function FichaForm({
             { key: 'descripcion', label: 'Descripción', type: 'text', width: '20%', rowOptions: (row) => TIPOS_APARATO[String(row.elemento || '').trim().toLowerCase()] || [] },
             { key: 'cantidad', label: 'Cantidad', type: 'number', width: '9%' },
             { key: 'unidad', label: 'Unidad', type: 'text', dataListId: 'list-unidades', width: '7%' },
-            { key: 'estado', label: 'Estado', type: 'select', options: ESTADOS, width: '13%' },
+            { key: 'estado', label: 'Estado', type: 'select', options: [...ESTADOS, 'No aplica'], width: '13%' },
             { key: 'observacion', label: 'Observación', type: 'text', width: '22%', rowOptions: () => OBSERVACIONES_EQUIP },
           ]}
         />
@@ -955,7 +973,7 @@ export function FichaForm({
             { key: 'elemento', label: 'Elemento', type: 'text', dataListId: 'list-hidro-elem', width: '27%', excludeOptions: APARATOS_EQUIPAMIENTO_HIDRO_LEGACY },
             { key: 'cantidad', label: 'Cantidad', type: 'number', width: '10%' },
             { key: 'unidad', label: 'Unidad', type: 'text', dataListId: 'list-unidades', width: '8%' },
-            { key: 'estado', label: 'Estado', type: 'select', options: ESTADOS, width: '18%' },
+            { key: 'estado', label: 'Estado', type: 'select', options: [...ESTADOS, 'No aplica'], width: '18%' },
             { key: 'observacion', label: 'Observación', type: 'text', width: '31%', rowOptions: () => OBSERVACIONES_HIDRO },
           ]}
         />
@@ -977,7 +995,7 @@ export function FichaForm({
             { key: 'elemento', label: 'Elemento', type: 'text', dataListId: 'list-elec-elem', width: '30%' },
             { key: 'cantidad', label: 'Cantidad', type: 'number', width: '10%' },
             { key: 'unidad', label: 'Unidad', type: 'text', dataListId: 'list-unidades', width: '8%' },
-            { key: 'estado', label: 'Estado', type: 'select', options: ESTADOS, width: '18%' },
+            { key: 'estado', label: 'Estado', type: 'select', options: [...ESTADOS, 'No aplica'], width: '18%' },
             { key: 'observacion', label: 'Observación', type: 'text', width: '28%', rowOptions: () => OBSERVACIONES_ELEC },
           ]}
         />
