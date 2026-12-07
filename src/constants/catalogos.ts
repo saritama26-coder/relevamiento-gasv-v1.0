@@ -485,3 +485,16 @@ export function suggestIntervencion(patologia: string, severidad: string, elemen
   return 'Reparación';
 }
 
+
+/** Tipos de aparato ofrecidos en Descripción (Sección 4), según el elemento. */
+export const TIPOS_APARATO: Record<string, string[]> = {
+  inodoro: ['De tanque bajo', 'De una pieza', 'De fluxómetro'],
+  lavamanos: ['Empotrado en mesón', 'Sobre mesón', 'De pedestal', 'De pared'],
+  urinario: ['De pared con llave', 'De pared con fluxómetro', 'Corrido de obra'],
+  ducha: ['Ducha normal', 'Eléctrica', 'Con mezcladora', 'Teléfono'],
+};
+
+/** Opciones de Observación para las secciones 4, 5 y 6. */
+export const OBSERVACIONES_EQUIP = ['Cambio de accesorios', 'Reposición de pieza', 'Reparación', 'Mantenimiento', 'No funciona', 'Roto o fisurado', 'No existe', 'En buen estado'];
+export const OBSERVACIONES_HIDRO = ['Reposición de pieza', 'Reparación', 'Fuga de agua', 'Obstrucción', 'No funciona', 'No existe', 'En buen estado'];
+export const OBSERVACIONES_ELEC = ['Reposición de pieza', 'Reparación', 'No funciona', 'Sin tapa o placa', 'Cables expuestos', 'No existe', 'En buen estado'];

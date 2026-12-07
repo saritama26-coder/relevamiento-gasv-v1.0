@@ -10,6 +10,8 @@ export interface ColumnDef {
   width?: string;
   options?: string[];
   dataListId?: string;
+  /** Lista desplegable que depende de la fila; permite escribir otro texto. */
+  rowOptions?: (row: any) => string[];
   /** Muestra el valor como texto de solo lectura, permitiendo ajuste de línea. */
   displayOnly?: boolean;
   /** Presentación compacta de referencias internas a secciones del inventario. */
@@ -126,7 +128,7 @@ function CatalogInput({ value, options, onChange, className }: CatalogInputProps
           ref={inputRef}
           type="text"
           autoComplete="off"
-          className={className + ' pr-7'}
+          className={className + ' pr-7 print:pr-0'}
           value={value ?? ''}
           onFocus={() => openMenu(true)}
           onChange={(event) => {
@@ -153,7 +155,7 @@ function CatalogInput({ value, options, onChange, className }: CatalogInputProps
           type="button"
           aria-label="Mostrar lista de opciones"
           title="Mostrar lista de opciones"
-          className="absolute right-0 top-0 flex h-full w-7 items-center justify-center text-slate-500 hover:bg-blue-50 hover:text-blue-700 rounded-r cursor-pointer"
+          className="absolute right-0 top-0 flex h-full w-7 items-center justify-center text-slate-500 hover:bg-blue-50 hover:text-blue-700 rounded-r cursor-pointer print:hidden"
           onMouseDown={(event) => event.preventDefault()}
           onClick={() => openMenu(true)}
         >
@@ -450,7 +452,14 @@ export function DataTable({ columns, data, onChange, fixedLayout = false, action
                             </option>
                           ))}
                         </select>
-                      ) : col.dataListId ? (
+                      ) : col.rowOptions && col.rowOptions(row).length > 0 ? (
+                          <CatalogInput
+                            value={String(val)}
+                            options={col.rowOptions(row)}
+                            onChange={(nextValue) => handleUpdate(idx, col.key, nextValue)}
+                            className="w-full min-w-0 p-2 bg-slate-50 border border-slate-200 focus:border-blue-500 focus:bg-white rounded-lg text-xs"
+                          />
+                        ) : col.dataListId ? (
                         <CatalogInput
                           value={String(val)}
                           options={(listas[col.dataListId] || []).filter((option) => !col.excludeOptions?.some((excluded) => excluded.trim().toLowerCase() === option.trim().toLowerCase()))}
@@ -574,7 +583,14 @@ export function DataTable({ columns, data, onChange, fixedLayout = false, action
                               </option>
                             ))}
                           </select>
-                        ) : col.dataListId ? (
+                        ) : col.rowOptions && col.rowOptions(row).length > 0 ? (
+                            <CatalogInput
+                              value={String(val)}
+                              options={col.rowOptions(row)}
+                              onChange={(nextValue) => handleUpdate(idx, col.key, nextValue)}
+                              className="w-full min-w-0 p-1 bg-transparent border-0 focus:ring-1 focus:ring-blue-500 rounded text-sm print:text-[10px]"
+                            />
+                          ) : col.dataListId ? (
                           <CatalogInput
                             value={String(val)}
                             options={(listas[col.dataListId] || []).filter((option) => !col.excludeOptions?.some((excluded) => excluded.trim().toLowerCase() === option.trim().toLowerCase()))}
