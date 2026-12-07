@@ -175,3 +175,16 @@
     margin-bottom: 3px !important;
   }
 }
+
+/* El PDF no muestra las flechas de las listas ni de los selectores. */
+@media print {
+  select {
+    -webkit-appearance: none !important;
+    appearance: none !important;
+    background-image: none !important;
+  }
+  button[aria-label="Mostrar lista de opciones"],
+  input::-webkit-calendar-picker-indicator {
+    display: none !important;
+  }
+}
