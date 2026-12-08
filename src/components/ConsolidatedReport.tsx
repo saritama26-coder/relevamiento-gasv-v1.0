@@ -1,15 +1,18 @@
-import { useMemo, useEffect, useCallback, useState, useRef } from 'react';
+import { useMemo, useEffect, useCallback, useState, useRef, Fragment } from 'react';
 import { Printer, X, FileText, Layers, CheckCircle2, ExternalLink, ChevronDown } from 'lucide-react';
 import { Ficha, ProjectData } from '../types';
 import { calculateArea, sanitizeFilename, formatTimestamp, getProjectVerificationChecklist, type ProjectVerificationStatus, type ProjectVerificationSeverity } from '../utils/helpers';
 import { GSARITAMA_HEADER_LOGO } from '../constants/logoData';
 import { resolvePathologySourceReference } from '../utils/pathologyTransfer';
+import { consolidarCuantificacion } from '../utils/consolidado';
 
 interface ConsolidatedReportProps {
   fichas: Ficha[];
   projectData: ProjectData;
   onClose: () => void;
   onOpenFicha?: (fichaId: string) => void;
+  onOpenActividad?: (fichaId: string, key: string, viewMode: 'all' | 'summary') => void;
+  initialExpandedKey?: string | null;
   initialViewMode?: 'all' | 'summary';
 }
 
@@ -18,8 +21,20 @@ export function ConsolidatedReport({
   projectData,
   onClose,
   onOpenFicha,
+  onOpenActividad,
+  initialExpandedKey = null,
   initialViewMode = 'all',
 }: ConsolidatedReportProps) {
+  const [actividadAbierta, setActividadAbierta] = useState<string | null>(initialExpandedKey);
+  const [desgloseEnPdf, setDesgloseEnPdf] = useState(false);
+
+  useEffect(() => {
+    if (!initialExpandedKey) return;
+    Array.from(document.querySelectorAll<HTMLElement>('[data-cuan-key]'))
+      .find((fila) => fila.dataset.cuanKey === initialExpandedKey)
+      ?.scrollIntoView({ block: 'center' });
+  }, [initialExpandedKey]);
+
   // Estado para alternar entre ver todo o únicamente el resumen consolidado
   const [viewFilter, setViewFilter] = useState<'all' | 'summary'>(initialViewMode);
   // Estado transitorio durante la exportación a PDF del resumen independiente
@@ -149,37 +164,7 @@ export function ConsolidatedReport({
     return { areaTotal: total, counts: c };
   }, [sortedFichas]);
 
-  const consolidatedCuan = useMemo(() => {
-    const map: Record<
-      string,
-      { elemento: string; actividad: string; unidad: string; total: number; ambientes: Set<string> }
-    > = {};
-
-    sortedFichas.forEach((f) => {
-      f.cuan.forEach((item) => {
-        const elem = (item.elemento || '').trim();
-        const act = (item.actividad || '').trim();
-        const un = (item.unidad || 'u').trim();
-        const qty = parseFloat(String(item.cantidad).replace(',', '.'));
-        if (!isNaN(qty) && qty > 0 && (elem || act)) {
-          const key = `${elem.toLowerCase()}|${act.toLowerCase()}|${un.toLowerCase()}`;
-          if (!map[key]) {
-            map[key] = {
-              elemento: elem,
-              actividad: act,
-              unidad: un,
-              total: 0,
-              ambientes: new Set(),
-            };
-          }
-          map[key].total += qty;
-          map[key].ambientes.add(f.codigo || f.ambiente || 'S/N');
-        }
-      });
-    });
-
-    return Object.values(map).sort((a, b) => a.elemento.localeCompare(b.elemento));
-  }, [sortedFichas]);
+  const consolidatedCuan = useMemo(() => consolidarCuantificacion(sortedFichas), [sortedFichas]);
 
   const isSummaryOnlyMode = isExportingSummary || viewFilter === 'summary';
   const verificationLabel = checklist.reviewedCount === 0
@@ -516,32 +501,82 @@ export function ConsolidatedReport({
           </p>
 
           {consolidatedCuan.length > 0 ? (
-            <table className="w-full text-sm text-left border-collapse border border-slate-300">
-              <thead className="bg-slate-100 uppercase text-xs font-semibold">
-                <tr>
-                  <th className="px-3 py-2 border border-slate-300">Elemento</th>
-                  <th className="px-3 py-2 border border-slate-300">Actividad</th>
-                  <th className="px-3 py-2 border border-slate-300 text-right">Cantidad Total</th>
-                  <th className="px-3 py-2 border border-slate-300 text-center">Unidad</th>
-                  <th className="px-3 py-2 border border-slate-300 text-center">Apariciones</th>
-                </tr>
-              </thead>
-              <tbody>
-                {consolidatedCuan.map((item, idx) => (
-                  <tr key={idx}>
-                    <td className="px-3 py-2 border border-slate-300 font-medium">{item.elemento}</td>
-                    <td className="px-3 py-2 border border-slate-300">{item.actividad}</td>
-                    <td className="px-3 py-2 border border-slate-300 text-right font-bold text-blue-700">
-                      {item.total.toFixed(2)}
-                    </td>
-                    <td className="px-3 py-2 border border-slate-300 text-center">{item.unidad}</td>
-                    <td className="px-3 py-2 border border-slate-300 text-center text-xs text-slate-500">
-                      {item.ambientes.size} amb.
-                    </td>
+            <>
+              <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 print:hidden">
+                <span>Haga clic en una actividad para ver sus ambientes.</span>
+                <label className="flex cursor-pointer items-center gap-1.5 font-semibold">
+                  <input type="checkbox" checked={desgloseEnPdf} onChange={(e) => setDesgloseEnPdf(e.target.checked)} />
+                  Incluir desglose por ambiente en el PDF
+                </label>
+              </div>
+              <table className="w-full text-sm text-left border-collapse border border-slate-300">
+                <thead className="bg-slate-100 uppercase text-xs font-semibold">
+                  <tr>
+                    <th className="px-3 py-2 border border-slate-300">Elemento</th>
+                    <th className="px-3 py-2 border border-slate-300">Actividad</th>
+                    <th className="px-3 py-2 border border-slate-300 text-right">Cantidad Total</th>
+                    <th className="px-3 py-2 border border-slate-300 text-center">Unidad</th>
+                    <th className="px-3 py-2 border border-slate-300 text-center">Apariciones</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {consolidatedCuan.map((item) => {
+                    const abierta = actividadAbierta === item.key;
+                    const alternar = () => setActividadAbierta(abierta ? null : item.key);
+                    return (
+                      <Fragment key={item.key}>
+                        <tr data-cuan-key={item.key}>
+                          <td className="px-3 py-2 border border-slate-300 font-medium">{item.elemento}</td>
+                          <td className="px-3 py-2 border border-slate-300">
+                            <button type="button" onClick={alternar} aria-expanded={abierta} className="text-left text-blue-800 hover:underline cursor-pointer print:text-slate-800">
+                              <span className="print:hidden">{abierta ? '▾ ' : '▸ '}</span>
+                              {item.actividad}
+                            </button>
+                          </td>
+                          <td className="px-3 py-2 border border-slate-300 text-right font-bold text-blue-700">{item.total.toFixed(2)}</td>
+                          <td className="px-3 py-2 border border-slate-300 text-center">{item.unidad}</td>
+                          <td className="px-3 py-2 border border-slate-300 text-center text-xs text-slate-500">
+                            <button type="button" onClick={alternar} className="cursor-pointer hover:underline">{item.detalle.length} amb.</button>
+                          </td>
+                        </tr>
+                        {(abierta || desgloseEnPdf) && (
+                          <tr className={`${abierta ? '' : 'gsv-solo-print'} ${desgloseEnPdf ? '' : 'print:hidden'}`}>
+                            <td colSpan={5} className="border border-slate-300 bg-slate-50 px-3 py-2">
+                              {abierta && (
+                                <ul className="space-y-1 print:hidden">
+                                  {item.detalle.map((d) => (
+                                    <li key={d.fichaId} className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
+                                      <span className="w-20 font-semibold">{d.codigo}</span>
+                                      <span className="min-w-0 flex-1">{d.ambiente}</span>
+                                      <span className="font-bold">{d.cantidad.toFixed(2)} {item.unidad}</span>
+                                      {onOpenActividad && (
+                                        <button
+                                          type="button"
+                                          onClick={() => onOpenActividad(d.fichaId, item.key, viewFilter)}
+                                          className="inline-flex items-center gap-1 rounded-md border border-blue-200 bg-blue-50 px-2 py-1 font-semibold text-blue-800 hover:bg-blue-100 cursor-pointer"
+                                        >
+                                          Abrir ficha
+                                          <ExternalLink size={12} />
+                                        </button>
+                                      )}
+                                    </li>
+                                  ))}
+                                </ul>
+                              )}
+                              {desgloseEnPdf && (
+                                <div className="gsv-solo-print text-[11px] leading-5 text-slate-700">
+                                  {item.detalle.map((d) => `${d.codigo} (${d.cantidad.toFixed(2)})`).join(' · ')}
+                                </div>
+                              )}
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </>
           ) : (
             <div className="p-4 bg-slate-50 border border-slate-200 rounded text-slate-500 italic">
               No existen cantidades registradas en la sección 8 para consolidar.

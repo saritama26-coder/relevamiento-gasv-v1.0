@@ -188,3 +188,10 @@
     display: none !important;
   }
 }
+
+/* Desglose por ambiente: solo se muestra al imprimir */
+.gsv-solo-print { display: none; }
+@media print {
+  tr.gsv-solo-print { display: table-row; }
+  div.gsv-solo-print { display: block; }
+}
