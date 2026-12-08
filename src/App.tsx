@@ -33,6 +33,7 @@ import { StorageService } from './services/storage';
 import { CatalogProvider } from './context/CatalogContext';
 import { FichaForm } from './components/FichaForm';
 import { ManualModal } from './components/ManualModal';
+import { resaltarFilaCuantificacion } from './utils/consolidado';
 import { ConsolidatedReport } from './components/ConsolidatedReport';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { DeviceSyncModal } from './components/DeviceSyncModal';
@@ -173,6 +174,7 @@ export default function App() {
   const [showDrawer, setShowDrawer] = useState(false);
   const [showManual, setShowManual] = useState(false);
   const [showConsolidated, setShowConsolidated] = useState(false);
+  const [retornoResumen, setRetornoResumen] = useState<{ key: string; viewMode: 'all' | 'summary' } | null>(null);
   const [showSync, setShowSync] = useState(false);
   const [showGDriveModal, setShowGDriveModal] = useState(false);
   const [showExportModal, setShowExportModal] = useState(false);
@@ -759,6 +761,17 @@ export default function App() {
   };
 
 
+  // Guarda de inmediato lo pendiente para no perderlo al saltar entre el resumen y las fichas.
+  const guardarPendiente = async () => {
+    if (!hasUnsavedChanges || storageReadError) return;
+    if (!String(activeFicha.codigo || '').trim() || !String(activeFicha.ambiente || '').trim()) return;
+    await StorageService.saveFicha(activeFicha);
+    const updated = await StorageService.getFichas();
+    setFichas(updated);
+    setHasUnsavedChanges(false);
+    triggerGoogleDriveAutoBackup(updated, projectData, catalogos);
+  };
+
   const handleDeleteAmbiente = async (id: string) => {
     if (storageReadError) {
       alert('Eliminación bloqueada: no se pudo confirmar la lectura de los registros existentes.');
@@ -997,9 +1010,20 @@ export default function App() {
       <ConsolidatedReport
         fichas={fichas}
         projectData={projectData}
-        onClose={() => setShowConsolidated(false)}
+        onClose={() => { setShowConsolidated(false); setRetornoResumen(null); }}
+        initialViewMode={retornoResumen?.viewMode}
+        initialExpandedKey={retornoResumen?.key}
+        onOpenActividad={async (fichaId, key, viewMode) => {
+          await guardarPendiente();
+          setRetornoResumen({ key, viewMode });
+          setShowConsolidated(false);
+          setSelectedAmbienteId(fichaId);
+          if (activeFicha.id !== fichaId) handleSelectAmbiente(fichaId);
+          resaltarFilaCuantificacion(key);
+        }}
         onOpenFicha={(fichaId) => {
           setShowConsolidated(false);
+          setRetornoResumen(null);
           handleSelectAmbiente(fichaId);
         }}
       />
@@ -1685,6 +1709,16 @@ export default function App() {
         </div>
 
         {/* Saved Fichas Drawer Modal */}
+        {retornoResumen && (
+          <button
+            type="button"
+            onClick={async () => { await guardarPendiente(); setShowConsolidated(true); }}
+            className="fixed bottom-4 left-4 z-40 rounded-full bg-indigo-700 px-4 py-2.5 text-sm font-bold text-white shadow-lg hover:bg-indigo-600 cursor-pointer print:hidden"
+          >
+            ← Volver al resumen
+          </button>
+        )}
+
         {showDrawer && (
           <div
             className="fixed inset-0 bg-black/50 z-50 flex justify-end print:hidden"
